@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>لوحة الأدمن - Firebase</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    color:white;
+}
+
+/* 📊 Cards */
+.stats{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin:15px 0;
+}
+
+.card{
+    background:white;
+    padding:12px 20px;
+    border-radius:15px;
+    min-width:140px;
+    text-align:center;
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
+}
+
+.card span{
+    font-size:22px;
+    font-weight:bold;
+    color:#0072ff;
+}
+
+/* Tabs */
+.tabs{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.tab{
+    padding:10px 15px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:white;
+}
+
+.active{
+    background:#0072ff;
+    color:white;
+}
+
+/* Container */
+.container{
+    max-width:1100px;
+    margin:auto;
+    background:white;
+    padding:15px;
+    border-radius:15px;
+}
+
+/* Table */
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td{
+    padding:10px;
+    text-align:center;
+    border-bottom:1px solid #eee;
+}
+
+th{
+    background:#0072ff;
+    color:white;
+}
+
+/* Badges */
+.badge{
+    padding:5px 10px;
+    border-radius:8px;
+    color:white;
+    font-size:12px;
+}
+
+.complaint{background:#ff4b2b;}
+.suggestion{background:#00c6ff;}
+
+select{
+    padding:5px;
+    border-radius:8px;
+}
+
+/* Button */
+button{
+    padding:6px 10px;
+    border:none;
+    border-radius:8px;
+    background:red;
+    color:white;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🛡️ لوحة الأدمن</h1>
+
+<!-- 📊 العدادات -->
+<div class="stats">
+    <div class="card">
+        🟥 شكاوى<br>
+        <span id="cCount">0</span>
+    </div>
+
+    <div class="card">
+        🟦 مقترحات<br>
+        <span id="sCount">0</span>
+    </div>
+</div>
+
+<!-- 📌 Tabs -->
+<div class="tabs">
+    <button class="tab active" onclick="filter('all')">الكل</button>
+    <button class="tab" onclick="filter('complaint')">شكاوى</button>
+    <button class="tab" onclick="filter('suggestion')">مقترحات</button>
+</div>
+
+<!-- Table -->
+<div class="container">
+<table>
+<thead>
+<tr>
+    <th>النوع</th>
+    <th>المريض</th>
+    <th>الاسم</th>
+    <th>المحتوى</th>
+    <th>التاريخ</th>
+    <th>الحالة</th>
+    <th>حذف</th>
+</tr>
+</thead>
+
+<tbody id="body"></tbody>
+</table>
+</div>
+
+<script type="module">
+
+import { initializeApp } 
+from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+import { getDatabase, ref, onValue, update, remove } 
+from "https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "PUT_API_KEY_HERE",
+  authDomain: "hospital-system-89962.firebaseapp.com",
+  projectId: "hospital-system-89962",
+  databaseURL: "https://hospital-system-89962-default-rtdb.europe-west1.firebasedatabase.app/"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+let currentFilter = "all";
+let allData = { complaints: {}, suggestions: {} };
+
+function loadData(){
+
+    onValue(ref(db, "complaints"), (snap)=>{
+        allData.complaints = snap.val() || {};
+        render();
+    });
+
+    onValue(ref(db, "suggestions"), (snap)=>{
+        allData.suggestions = snap.val() || {};
+        render();
+    });
+}
+
+function render(){
+
+    let rows = [];
+
+    let complaintsCount = 0;
+    let suggestionsCount = 0;
+
+    // 🟥 complaints
+    for(let id in allData.complaints){
+        let item = allData.complaints[id];
+        item.id = id;
+        item.type = "complaint";
+        complaintsCount++;
+
+        rows.push(item);
+    }
+
+    // 🟦 suggestions
+    for(let id in allData.suggestions){
+        let item = allData.suggestions[id];
+        item.id = id;
+        item.type = "suggestion";
+        suggestionsCount++;
+
+        rows.push(item);
+    }
+
+    document.getElementById("cCount").innerText = complaintsCount;
+    document.getElementById("sCount").innerText = suggestionsCount;
+
+    if(currentFilter !== "all"){
+        rows = rows.filter(r => r.type === currentFilter);
+    }
+
+    let body = document.getElementById("body");
+    body.innerHTML = "";
+
+    rows.forEach(item=>{
+
+        let tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>
+                <span class="badge ${item.type}">
+                    ${item.type === "complaint" ? "شكوى" : "مقترح"}
+                </span>
+            </td>
+
+            <td>${item.patientName || "-"}</td>
+            <td>${item.complainant || item.submitter || "-"}</td>
+            <td>${item.text || "-"}</td>
+            <td>${item.date || "-"}</td>
+
+            <td>
+                <select onchange="changeStatus('${item.type}','${item.id}',this.value)">
+                    <option value="pending" ${item.status==="pending"?"selected":""}>قيد الانتظار</option>
+                    <option value="reviewed" ${item.status==="reviewed"?"selected":""}>تمت المراجعة</option>
+                    <option value="done" ${item.status==="done"?"selected":""}>تم الحل</option>
+                </select>
+            </td>
+
+            <td>
+                <button onclick="deleteItem('${item.type}','${item.id}')">حذف</button>
+            </td>
+        `;
+
+        body.appendChild(tr);
+    });
+}
+
+window.changeStatus = function(type,id,value){
+    update(ref(db, type + "/" + id), {
+        status: value
+    });
+}
+
+window.deleteItem = function(type,id){
+    remove(ref(db, type + "/" + id));
+}
+
+window.filter = function(type){
+    currentFilter = type;
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    event.target.classList.add("active");
+    render();
+}
+
+loadData();
+
+</script>
+
+</body>
+</html>

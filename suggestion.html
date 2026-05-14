@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تقديم مقترح</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+}
+
+/* نفس كارت صفحة الشكوى */
+.container{
+    width:340px;
+    padding:22px;
+    background:white;
+    border-radius:18px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.18);
+    text-align:center;
+    transition:0.3s;
+
+    border: 2px solid rgba(255,255,255,0.6);
+}
+
+.container:hover{
+    transform: translateY(-4px);
+    box-shadow:0 18px 40px rgba(0,0,0,0.22);
+}
+
+h2{
+    margin-bottom:5px;
+    color:#333;
+    font-size:20px;
+}
+
+p{
+    margin-bottom:15px;
+    color:#666;
+    font-size:13px;
+}
+
+/* inputs */
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    outline:none;
+    font-size:13px;
+    transition:0.3s;
+}
+
+input:focus, textarea:focus{
+    border-color:#00c6ff;
+    box-shadow:0 0 6px rgba(0,198,255,0.25);
+}
+
+textarea{
+    height:90px;
+    resize:none;
+}
+
+/* زر المقترح (أزرق مختلف بسيط) */
+button{
+    width:100%;
+    padding:11px;
+    margin-top:12px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+    color:white;
+
+    background: linear-gradient(45deg,#00c6ff,#0072ff);
+    box-shadow:0 5px 12px rgba(0,114,255,0.25);
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.03);
+    box-shadow:0 8px 18px rgba(0,114,255,0.35);
+}
+
+/* رسالة النجاح */
+.msg{
+    margin-top:8px;
+    color:green;
+    font-size:13px;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🟦 تقديم مقترح</h2>
+    <p>شاركنا اقتراحك لتحسين الخدمة</p>
+
+    <input type="text" id="patientName" placeholder="اسم المريض">
+
+    <input type="text" id="submitter" placeholder="صاحب المقترح">
+
+    <input type="text" id="relation" placeholder="صلة القرابة (اختياري)">
+
+    <input type="text" id="phone" placeholder="رقم الهاتف (اختياري)">
+
+    <textarea id="suggestionText" placeholder="اكتب المقترح هنا"></textarea>
+
+    <button onclick="sendSuggestion()">
+        إرسال المقترح
+    </button>
+
+    <div class="msg" id="msg">
+        تم إرسال المقترح ✔
+    </div>
+
+</div>
+
+<script>
+function sendSuggestion(){
+
+    let data = {
+        type:"suggestion",
+        patientName:document.getElementById("patientName").value,
+        submitter:document.getElementById("submitter").value,
+        relation:document.getElementById("relation").value,
+        phone:document.getElementById("phone").value,
+        text:document.getElementById("suggestionText").value,
+        status:"pending",
+        time:new Date().toLocaleString()
+    };
+
+    if(!data.patientName || !data.submitter || !data.text){
+        alert("من فضلك أكمل البيانات الأساسية");
+        return;
+    }
+
+    let old = JSON.parse(localStorage.getItem("suggestions") || "[]");
+    old.push(data);
+    localStorage.setItem("suggestions", JSON.stringify(old));
+
+    document.getElementById("msg").style.display="block";
+
+    document.getElementById("patientName").value="";
+    document.getElementById("submitter").value="";
+    document.getElementById("relation").value="";
+    document.getElementById("phone").value="";
+    document.getElementById("suggestionText").value="";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تقديم شكوى</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+}
+
+/* الكارت الأصغر */
+.container{
+    width:340px;              /* تصغير العرض */
+    padding:22px;             /* تقليل المساحة الداخلية */
+    background:white;
+    border-radius:18px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.18);
+    text-align:center;
+    transition:0.3s;
+
+    border: 2px solid rgba(255,255,255,0.6); /* إطار خفيف جذاب */
+}
+
+.container:hover{
+    transform: translateY(-4px);
+    box-shadow:0 18px 40px rgba(0,0,0,0.22);
+}
+
+h2{
+    margin-bottom:5px;
+    color:#333;
+    font-size:20px;
+}
+
+p{
+    margin-bottom:15px;
+    color:#666;
+    font-size:13px;
+}
+
+/* الحقول أصغر وأوضح */
+input, textarea{
+    width:100%;
+    padding:10px;          /* تقليل الحجم */
+    margin-top:8px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    outline:none;
+    font-size:13px;
+    transition:0.3s;
+}
+
+/* تركيز أنيق */
+input:focus, textarea:focus{
+    border-color:#00c6ff;
+    box-shadow:0 0 6px rgba(0,198,255,0.25);
+}
+
+/* النص */
+textarea{
+    height:90px;          /* تقليل الارتفاع */
+    resize:none;
+}
+
+/* زر أصغر وأجمل */
+button{
+    width:100%;
+    padding:11px;
+    margin-top:12px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+    color:white;
+
+    background: linear-gradient(45deg,#ff512f,#dd2476);
+    box-shadow:0 5px 12px rgba(221,36,118,0.25);
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.03);
+    box-shadow:0 8px 18px rgba(221,36,118,0.35);
+}
+
+/* رسالة النجاح */
+.msg{
+    margin-top:8px;
+    color:green;
+    font-size:13px;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🟥 تقديم شكوى</h2>
+    <p>املأ البيانات بدقة قبل الإرسال</p>
+
+    <input type="text" id="patientName" placeholder="اسم المريض">
+
+    <input type="text" id="complainant" placeholder="صاحب الشكوى">
+
+    <input type="text" id="relation" placeholder="صلة القرابة">
+
+    <input type="text" id="phone" placeholder="رقم الهاتف">
+
+    <textarea id="complaintText" placeholder="مضمون الشكوى"></textarea>
+
+    <button onclick="sendComplaint()">
+        إرسال الشكوى
+    </button>
+
+    <div class="msg" id="msg">
+        تم إرسال الشكوى ✔
+    </div>
+
+</div>
+
+<script>
+function sendComplaint(){
+
+    let data = {
+        type:"complaint",
+        patientName:document.getElementById("patientName").value,
+        complainant:document.getElementById("complainant").value,
+        relation:document.getElementById("relation").value,
+        phone:document.getElementById("phone").value,
+        text:document.getElementById("complaintText").value,
+        status:"pending",
+        time:new Date().toLocaleString()
+    };
+
+    if(!data.patientName || !data.complainant || !data.text){
+        alert("من فضلك أكمل البيانات الأساسية");
+        return;
+    }
+
+    let old = JSON.parse(localStorage.getItem("complaints") || "[]");
+    old.push(data);
+    localStorage.setItem("complaints", JSON.stringify(old));
+
+    document.getElementById("msg").style.display="block";
+
+    document.getElementById("patientName").value="";
+    document.getElementById("complainant").value="";
+    document.getElementById("relation").value="";
+    document.getElementById("phone").value="";
+    document.getElementById("complaintText").value="";
+}
+</script>
+
+</body>
+</html>
